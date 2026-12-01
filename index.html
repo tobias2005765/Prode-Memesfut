@@ -101,5 +101,37 @@
       alert("¡Próximamente! Estamos preparando este modo de juego.");
     }
   </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  const SUPABASE_URL = "PEGAR_AQUI_PROJECT_URL";
+  const SUPABASE_KEY = "PEGAR_AQUI_PUBLISHABLE_KEY";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  async function probarConexion() {
+    const { data, error } = await supabaseClient
+      .from("participants")
+      .select("name, division")
+      .limit(5);
+
+    if (error) {
+      console.error("Error de conexión:", error.message);
+      alert("Error al conectar con Supabase: " + error.message);
+      return;
+    }
+
+    console.log("Conexión exitosa:", data);
+    alert("¡Supabase conectado correctamente!");
+  }
+
+  probarConexion();
+</script>
+</body>
+</html>
 </body>
 </html>
