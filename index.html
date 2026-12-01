@@ -146,7 +146,39 @@
 
   <p id="gameMessage"></p>
       <div id="duelResult"></div>
-    </section><p class="notice">PRODE MEMESFUT · La competencia de los que saben de fútbol.</p>
+    </section><section id="game3v3" class="game-screen" style="display:none;">
+  <h2>Amistoso 3 vs 3</h2>
+
+  <div class="team-config">
+    <h3>Equipo A</h3>
+
+    <label>Tipo de equipo</label>
+    <select id="typeA" onchange="cambiarTipoEquipo('A')">
+      <option value="custom">Personalizado</option>
+      <option value="group">Por facción</option>
+    </select>
+
+    <div id="configA"></div>
+  </div>
+
+  <div class="team-config">
+    <h3>Equipo B</h3>
+
+    <label>Tipo de equipo</label>
+    <select id="typeB" onchange="cambiarTipoEquipo('B')">
+      <option value="custom">Personalizado</option>
+      <option value="group">Por facción</option>
+    </select>
+
+    <div id="configB"></div>
+  </div>
+
+  <button onclick="crearDuelo3vs3()">Crear duelo</button>
+  <button class="secondary-button" onclick="volverInicio()">Volver</button>
+
+  <div id="game3v3Message"></div>
+  <div id="duel3v3Result"></div>
+  </section><p class="notice">PRODE MEMESFUT · La competencia de los que saben de fútbol.</p>
   </main>
 
   <script>
