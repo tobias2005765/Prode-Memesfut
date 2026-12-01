@@ -435,7 +435,232 @@ async function crearDuelo() {
     boton.disabled = false;
   }
 }
- probarConexion();
+// ================================
+// CONFIGURACIÓN DEL AMISTOSO 3 VS 3
+// ================================
+
+let participantes3v3 = [];
+let facciones3v3 = [];
+
+async function abrir3vs3() {
+  document.querySelector(".modes").style.display = "none";
+  document.getElementById("game1v1").style.display = "none";
+  document.getElementById("game3v3").style.display = "block";
+
+  const mensaje = document.getElementById("game3v3Message");
+  mensaje.textContent = "Cargando participantes y facciones...";
+
+  const { data: participantes, error: errorParticipantes } =
+    await supabaseClient
+      .from("participants")
+      .select("id, name, division, group_id")
+      .eq("is_active", true)
+      .order("name");
+
+  if (errorParticipantes) {
+    mensaje.textContent = "Error al cargar participantes: " + errorParticipantes.message;
+    return;
+  }
+
+  const { data: grupos, error: errorGrupos } =
+    await supabaseClient
+      .from("prode_groups")
+      .select("id, name")
+      .order("name");
+
+  if (errorGrupos) {
+    mensaje.textContent = "Error al cargar facciones: " + errorGrupos.message;
+    return;
+  }
+
+  participantes3v3 = participantes || [];
+  facciones3v3 = grupos || [];
+
+  cambiarTipoEquipo("A");
+  cambiarTipoEquipo("B");
+
+  mensaje.textContent =
+    participantes3v3.length + " participantes y " +
+    facciones3v3.length + " facciones disponibles.";
+}
+
+function cambiarTipoEquipo(equipo) {
+  const tipo = document.getElementById("type" + equipo).value;
+  const contenedor = document.getElementById("config" + equipo);
+
+  if (tipo === "custom") {
+    mostrarSeleccionPersonalizada(equipo);
+  } else {
+    mostrarSeleccionFaccion(equipo);
+  }
+}
+
+function mostrarSeleccionPersonalizada(equipo) {
+  const contenedor = document.getElementById("config" + equipo);
+
+  let html = "<p>Elegí los tres integrantes:</p>";
+
+  for (let i = 1; i <= 3; i++) {
+    html += `
+      <label>Integrante ${i}</label>
+      <select id="player${equipo}_${i}">
+        <option value="">Elegir participante</option>
+        ${participantes3v3.map(p => `
+          <option value="${p.id}">${p.name} (División ${p.division})</option>
+        `).join("")}
+      </select>
+    `;
+  }
+
+  contenedor.innerHTML = html;
+}
+
+function mostrarSeleccionFaccion(equipo) {
+  const contenedor = document.getElementById("config" + equipo);
+
+  contenedor.innerHTML = `
+    <label>Elegir facción</label>
+    <select id="group${equipo}" onchange="cambiarFaccion('${equipo}')">
+      <option value="">Seleccionar facción</option>
+      ${facciones3v3.map(g => `
+        <option value="${g.id}">${g.name}</option>
+      `).join("")}
+    </select>
+
+    <div id="groupOptions${equipo}"></div>
+  `;
+}
+
+function cambiarFaccion(equipo) {
+  const grupoId = document.getElementById("group" + equipo).value;
+  const opciones = document.getElementById("groupOptions" + equipo);
+
+  if (!grupoId) {
+    opciones.innerHTML = "";
+    return;
+  }
+
+  const faccion = facciones3v3.find(g => g.id === grupoId);
+
+  opciones.innerHTML = `
+    <label>Cómo elegir los integrantes</label>
+    <select id="selection${equipo}">
+      <option value="random">Elegir tres al azar</option>
+      <option value="manual">Elegir manualmente</option>
+    </select>
+
+    <button type="button" onclick="prepararIntegrantes('${equipo}')">
+      Confirmar selección
+    </button>
+
+    <div id="members${equipo}"></div>
+  `;
+
+  if (faccion.name === "MARRUECOS") {
+    opciones.querySelector("label").textContent =
+      "Marruecos: Kevin Moreno + dos del Resto del Mundo";
+  }
+}
+
+function prepararIntegrantes(equipo) {
+  const grupoId = document.getElementById("group" + equipo).value;
+  const grupo = facciones3v3.find(g => g.id === grupoId);
+  const metodo = document.getElementById("selection" + equipo).value;
+  const contenedor = document.getElementById("members" + equipo);
+
+  if (!grupo) return;
+
+  let jugadores = [];
+
+  if (grupo.name === "MARRUECOS") {
+    const kevin = participantes3v3.find(p => p.name === "Kevin Moreno");
+    const resto = participantes3v3.filter(p =>
+      facciones3v3.some(g => g.name === "RESTO DEL MUNDO" &&
+        g.id === p.group_id)
+    );
+
+    if (!kevin || resto.length < 2) {
+      contenedor.textContent = "No se encontraron los integrantes necesarios.";
+      return;
+    }
+
+    jugadores = [kevin, ...resto];
+  } else {
+    jugadores = participantes3v3.filter(p => p.group_id === grupoId);
+  }
+
+  if (jugadores.length < 3) {
+    contenedor.textContent = "Esta facción no tiene tres participantes.";
+    return;
+  }
+
+  if (metodo === "random") {
+    const mezclados = [...jugadores].sort(() => Math.random() - 0.5);
+    let elegidos = mezclados.slice(0, 3);
+
+    if (grupo.name === "MARRUECOS") {
+      const kevin = jugadores.find(p => p.name === "Kevin Moreno");
+      const resto = jugadores.filter(p => p.name !== "Kevin Moreno");
+      elegidos = [kevin, ...resto.sort(() => Math.random() - 0.5).slice(0, 2)];
+    }
+
+    mostrarIntegrantesElegidos(equipo, elegidos);
+  } else {
+    mostrarSeleccionManual(equipo, jugadores, grupo.name);
+  }
+}
+
+function mostrarSeleccionManual(equipo, jugadores, nombreGrupo) {
+  const contenedor = document.getElementById("members" + equipo);
+
+  let lista = jugadores;
+
+  if (nombreGrupo === "MARRUECOS") {
+    const kevin = jugadores.find(p => p.name === "Kevin Moreno");
+    lista = jugadores.filter(p => p.name !== "Kevin Moreno");
+
+    contenedor.innerHTML = `
+      <p><strong>Integrante obligatorio: ${kevin.name}</strong></p>
+      <p>Elegí dos del Resto del Mundo:</p>
+      ${crearSelectsManuales(equipo, lista, 2)}
+    `;
+    return;
+  }
+
+  contenedor.innerHTML = `
+    <p>Elegí los tres integrantes:</p>
+    ${crearSelectsManuales(equipo, lista, 3)}
+  `;
+}
+
+function crearSelectsManuales(equipo, jugadores, cantidad) {
+  let html = "";
+
+  for (let i = 1; i <= cantidad; i++) {
+    html += `
+      <label>Integrante ${i}</label>
+      <select id="manual${equipo}_${i}">
+        <option value="">Elegir participante</option>
+        ${jugadores.map(p => `
+          <option value="${p.id}">${p.name}</option>
+        `).join("")}
+      </select>
+    `;
+  }
+
+  return html;
+}
+
+function mostrarIntegrantesElegidos(equipo, jugadores) {
+  const contenedor = document.getElementById("members" + equipo);
+
+  contenedor.innerHTML = `
+    <p><strong>Integrantes seleccionados:</strong></p>
+    ${jugadores.map(p => `<p>⚽ ${p.name}</p>`).join("")}
+  `;
+
+  contenedor.dataset.players = jugadores.map(p => p.id).join(",");
+  } probarConexion();
 </script>
 </body>
 </html>
