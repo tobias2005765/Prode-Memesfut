@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>PRODE MEMESFUT</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: #101827;
+      color: white;
+      padding: 24px;
+    }
+    .container {
+      max-width: 900px;
+      margin: auto;
+      text-align: center;
+    }
+    .logo {
+      font-size: clamp(36px, 8vw, 64px);
+      font-weight: 900;
+      color: #43e58b;
+      margin: 45px 0 8px;
+    }
+    .subtitle {
+      color: #aab7c9;
+      margin-bottom: 38px;
+    }
+    .modes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .mode {
+      background: #1c293b;
+      border: 1px solid #34445b;
+      border-radius: 16px;
+      padding: 25px 18px;
+      text-align: left;
+    }
+    .mode h2 { margin-top: 0; }
+    .mode p {
+      color: #aab7c9;
+      line-height: 1.5;
+      min-height: 48px;
+    }
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 13px;
+      background: #43e58b;
+      color: #10251b;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #65f3a4; }
+    .notice {
+      color: #aab7c9;
+      margin-top: 35px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="logo">PRODE MEMESFUT</div>
+    <p class="subtitle">Pronosticá, competí y demostrale a todos quién sabe más de fútbol.</p>
+
+    <section class="modes">
+      <article class="mode">
+        <h2>⚔️ Amistoso 1 vs 1</h2>
+        <p>Desafiá a otro participante y compará sus pronósticos.</p>
+        <button onclick="comingSoon()">Jugar 1 vs 1</button>
+      </article>
+
+      <article class="mode">
+        <h2>🤝 Amistoso 3 vs 3</h2>
+        <p>Armá tu equipo de tres y competí contra otro grupo.</p>
+        <button onclick="comingSoon()">Jugar 3 vs 3</button>
+      </article>
+
+      <article class="mode">
+        <h2>🏆 Modo temporada</h2>
+        <p>Competí en las divisiones A, B y C por el campeonato y el ascenso.</p>
+        <button onclick="comingSoon()">Ver temporadas</button>
+      </article>
+    </section>
+
+    <p class="notice">PRODE MEMESFUT · La competencia de los que saben de fútbol.</p>
+  </main>
+
+  <script>
+    function comingSoon() {
+      alert("¡Próximamente! Estamos preparando este modo de juego.");
+    }
+  </script>
+</body>
+</html>
