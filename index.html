@@ -526,7 +526,6 @@ function mostrarSeleccionFaccion(equipo) {
         <option value="${g.id}">${g.name}</option>
       `).join("")}
     </select>
-
     <div id="groupOptions${equipo}"></div>
   `;
 }
@@ -562,6 +561,17 @@ function cambiarFaccion(equipo) {
   }
 }
 
+function mezclarJugadores(lista) {
+  const resultado = [...lista];
+
+  for (let i = resultado.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [resultado[i], resultado[j]] = [resultado[j], resultado[i]];
+  }
+
+  return resultado;
+}
+
 function prepararIntegrantes(equipo) {
   const grupoId = document.getElementById("group" + equipo).value;
   const grupo = facciones3v3.find(g => g.id === grupoId);
@@ -570,13 +580,17 @@ function prepararIntegrantes(equipo) {
 
   if (!grupo) return;
 
+  contenedor.dataset.players = "";
+
   let jugadores = [];
 
   if (grupo.name === "MARRUECOS") {
     const kevin = participantes3v3.find(p => p.name === "Kevin Moreno");
+
     const resto = participantes3v3.filter(p =>
-      facciones3v3.some(g => g.name === "RESTO DEL MUNDO" &&
-        g.id === p.group_id)
+      facciones3v3.some(g =>
+        g.name === "RESTO DEL MUNDO" && g.id === p.group_id
+      )
     );
 
     if (!kevin || resto.length < 2) {
@@ -595,13 +609,15 @@ function prepararIntegrantes(equipo) {
   }
 
   if (metodo === "random") {
-    const mezclados = [...jugadores].sort(() => Math.random() - 0.5);
-    let elegidos = mezclados.slice(0, 3);
+    let elegidos;
 
     if (grupo.name === "MARRUECOS") {
       const kevin = jugadores.find(p => p.name === "Kevin Moreno");
       const resto = jugadores.filter(p => p.name !== "Kevin Moreno");
-      elegidos = [kevin, ...resto.sort(() => Math.random() - 0.5).slice(0, 2)];
+
+      elegidos = [kevin, ...mezclarJugadores(resto).slice(0, 2)];
+    } else {
+      elegidos = mezclarJugadores(jugadores).slice(0, 3);
     }
 
     mostrarIntegrantesElegidos(equipo, elegidos);
@@ -612,24 +628,26 @@ function prepararIntegrantes(equipo) {
 
 function mostrarSeleccionManual(equipo, jugadores, nombreGrupo) {
   const contenedor = document.getElementById("members" + equipo);
-
-  let lista = jugadores;
+  contenedor.dataset.players = "";
 
   if (nombreGrupo === "MARRUECOS") {
     const kevin = jugadores.find(p => p.name === "Kevin Moreno");
-    lista = jugadores.filter(p => p.name !== "Kevin Moreno");
+
+    const resto = jugadores.filter(p =>
+      p.name !== "Kevin Moreno"
+    );
 
     contenedor.innerHTML = `
-      <p><strong>Integrante obligatorio: ${kevin.name}</strong></p>
+      <p><strong>Integrante obligatorio: Kevin Moreno</strong></p>
       <p>Elegí dos del Resto del Mundo:</p>
-      ${crearSelectsManuales(equipo, lista, 2)}
+      ${crearSelectsManuales(equipo, resto, 2)}
     `;
     return;
   }
 
   contenedor.innerHTML = `
     <p>Elegí los tres integrantes:</p>
-    ${crearSelectsManuales(equipo, lista, 3)}
+    ${crearSelectsManuales(equipo, jugadores, 3)}
   `;
 }
 
@@ -652,6 +670,114 @@ function crearSelectsManuales(equipo, jugadores, cantidad) {
 }
 
 function mostrarIntegrantesElegidos(equipo, jugadores) {
+  const contenedor = document.getElementById("members" + equipo);
+
+  contenedor.innerHTML = `
+    <p><strong>Integrantes seleccionados:</strong></p>
+    ${jugadores.map(p => `<p>⚽ ${p.name}</p>`).join("")}
+  `;
+
+  contenedor.dataset.players = jugadores.map(p => p.id).join(",");
+}
+
+// Obtener los tres integrantes de cada equipo
+function obtenerJugadoresEquipo(equipo) {
+  const tipo = document.getElementById("type" + equipo).value;
+  let ids = [];
+
+  if (tipo === "custom") {
+    for (let i = 1; i <= 3; i++) {
+      const select = document.getElementById(`player${equipo}_${i}`);
+      ids.push(select ? select.value : "");
+    }
+  } else {
+    const grupoId = document.getElementById("group" + equipo).value;
+    const grupo = facciones3v3.find(g => g.id === grupoId);
+
+    if (!grupo) return [];
+
+    const contenedor = document.getElementById("members" + equipo);
+
+    if (contenedor.dataset.players) {
+      ids = contenedor.dataset.players.split(",");
+    } else {
+      if (grupo.name === "MARRUECOS") {
+        const kevin = participantes3v3.find(p => p.name === "Kevin Moreno");
+        if (!kevin) return [];
+
+        ids.push(kevin.id);
+
+        for (let i = 1; i <= 2; i++) {
+          const select = document.getElementById(`manual${equipo}_${i}`);
+          ids.push(select ? select.value : "");
+        }
+      } else {
+        for (let i = 1; i <= 3; i++) {
+          const select = document.getElementById(`manual${equipo}_${i}`);
+          ids.push(select ? select.value : "");
+        }
+      }
+    }
+  }
+
+  return ids;
+}
+
+// Validar los equipos antes de crear el duelo
+function validarEquipos3vs3() {
+  const mensaje = document.getElementById("game3v3Message");
+  const resultado = document.getElementById("duel3v3Result");
+
+  resultado.innerHTML = "";
+
+  const equipoA = obtenerJugadoresEquipo("A");
+  const equipoB = obtenerJugadoresEquipo("B");
+
+  if (equipoA.length !== 3 || equipoB.length !== 3 ||
+      equipoA.some(id => !id) || equipoB.some(id => !id)) {
+    mensaje.textContent = "Tenés que elegir los tres integrantes de cada equipo.";
+    return;
+  }
+
+  const todos = [...equipoA, ...equipoB];
+
+  if (new Set(equipoA).size !== 3 || new Set(equipoB).size !== 3) {
+    mensaje.textContent = "No podés repetir participantes dentro de un equipo.";
+    return;
+  }
+
+  if (new Set(todos).size !== 6) {
+    mensaje.textContent = "Un participante no puede estar en los dos equipos.";
+    return;
+  }
+
+  const nombresA = equipoA.map(id =>
+    participantes3v3.find(p => p.id === id).name
+  );
+
+  const nombresB = equipoB.map(id =>
+    participantes3v3.find(p => p.id === id).name
+  );
+
+  resultado.innerHTML = `
+    <div style="background:#101827;padding:16px;border-radius:12px;margin-top:18px">
+      <h3 style="color:#43e58b;text-align:center">EQUIPOS CONFIRMADOS</h3>
+      <h4>Equipo A</h4>
+      ${nombresA.map(n => `<p>⚽ ${n}</p>`).join("")}
+      <hr style="border-color:#34445b">
+      <h4>Equipo B</h4>
+      ${nombresB.map(n => `<p>⚽ ${n}</p>`).join("")}
+      <p style="text-align:center;color:#43e58b">
+        Los seis participantes están correctamente seleccionados.
+      </p>
+    </div>
+  `;
+
+  mensaje.textContent = "¡Selección validada correctamente!";
+}
+
+probarConexion();
+{
   const contenedor = document.getElementById("members" + equipo);
 
   contenedor.innerHTML = `
