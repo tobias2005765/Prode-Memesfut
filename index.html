@@ -180,6 +180,68 @@
     console.log("Conexión exitosa:", data);
     alert("¡Supabase conectado correctamente!");
   }
+async function abrir1vs1() {
+  document.getElementById("game1v1").style.display = "block";
+  document.querySelector(".modes").style.display = "none";
+
+  const selector1 = document.getElementById("player1");
+  const selector2 = document.getElementById("player2");
+  const mensaje = document.getElementById("gameMessage");
+
+  mensaje.textContent = "Cargando participantes...";
+
+  const { data, error } = await supabaseClient
+    .from("participants")
+    .select("id, name, division")
+    .eq("is_active", true)
+    .order("division")
+    .order("name");
+
+  if (error) {
+    mensaje.textContent = "Error: " + error.message;
+    return;
+  }
+
+  if (!data || data.length < 2) {
+    mensaje.textContent = "No hay suficientes participantes.";
+    return;
+  }
+
+  function cargarOpciones(selector) {
+    selector.innerHTML = '<option value="">Elegir participante</option>';
+
+    const divisiones = ["A", "B", "C"];
+
+    divisiones.forEach(division => {
+      const grupo = data.filter(p => p.division === division);
+
+      if (grupo.length > 0) {
+        const optgroup = document.createElement("optgroup");
+        optgroup.label = "División " + division;
+
+        grupo.forEach(p => {
+          const option = document.createElement("option");
+          option.value = p.id;
+          option.textContent = p.name;
+          optgroup.appendChild(option);
+        });
+
+        selector.appendChild(optgroup);
+      }
+    });
+  }
+
+  cargarOpciones(selector1);
+  cargarOpciones(selector2);
+
+  mensaje.textContent = data.length + " participantes disponibles.";
+}
+
+function volverInicio() {
+  document.getElementById("game1v1").style.display = "none";
+  document.querySelector(".modes").style.display = "grid";
+}
+
 
   probarConexion();
 </script>
