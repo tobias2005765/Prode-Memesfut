@@ -169,7 +169,7 @@
     <option value="">Cargando participantes...</option>
   </select>
 
-  <button onclick="crearDuelo()">CREAR ENFRENTAMIENTO</button>
+  <button onclick="validarEquipos3vs3()">Confirmar equipos</button>
   <button class="secondary-button" onclick="volverInicio()">VOLVER</button>
 
   <p id="gameMessage"></p>
@@ -777,16 +777,7 @@ function validarEquipos3vs3() {
 }
 
 probarConexion();
-{
-  const contenedor = document.getElementById("members" + equipo);
 
-  contenedor.innerHTML = `
-    <p><strong>Integrantes seleccionados:</strong></p>
-    ${jugadores.map(p => `<p>⚽ ${p.name}</p>`).join("")}
-  `;
-
-  contenedor.dataset.players = jugadores.map(p => p.id).join(",");
-  } probarConexion();
 </script>
 </body>
 </html>
