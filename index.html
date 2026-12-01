@@ -724,25 +724,33 @@ function obtenerJugadoresEquipo(equipo) {
   return ids;
 }
 
-// Validar los equipos antes de crear el duelo
-function validarEquipos3vs3() {
+
+async function validarEquipos3vs3() {
   const mensaje = document.getElementById("game3v3Message");
   const resultado = document.getElementById("duel3v3Result");
+  const boton = document.querySelector("#game3v3 button");
 
   resultado.innerHTML = "";
 
   const equipoA = obtenerJugadoresEquipo("A");
   const equipoB = obtenerJugadoresEquipo("B");
 
-  if (equipoA.length !== 3 || equipoB.length !== 3 ||
-      equipoA.some(id => !id) || equipoB.some(id => !id)) {
+  if (
+    equipoA.length !== 3 ||
+    equipoB.length !== 3 ||
+    equipoA.some(id => !id) ||
+    equipoB.some(id => !id)
+  ) {
     mensaje.textContent = "Tenés que elegir los tres integrantes de cada equipo.";
     return;
   }
 
   const todos = [...equipoA, ...equipoB];
 
-  if (new Set(equipoA).size !== 3 || new Set(equipoB).size !== 3) {
+  if (
+    new Set(equipoA).size !== 3 ||
+    new Set(equipoB).size !== 3
+  ) {
     mensaje.textContent = "No podés repetir participantes dentro de un equipo.";
     return;
   }
@@ -760,23 +768,133 @@ function validarEquipos3vs3() {
     participantes3v3.find(p => p.id === id).name
   );
 
-  resultado.innerHTML = `
-    <div style="background:#101827;padding:16px;border-radius:12px;margin-top:18px">
-      <h3 style="color:#43e58b;text-align:center">EQUIPOS CONFIRMADOS</h3>
-      <h4>Equipo A</h4>
-      ${nombresA.map(n => `<p>⚽ ${n}</p>`).join("")}
-      <hr style="border-color:#34445b">
-      <h4>Equipo B</h4>
-      ${nombresB.map(n => `<p>⚽ ${n}</p>`).join("")}
-      <p style="text-align:center;color:#43e58b">
-        Los seis participantes están correctamente seleccionados.
-      </p>
-    </div>
-  `;
+  boton.disabled = true;
+  mensaje.textContent = "Generando duelo 3 vs 3...";
+  
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "create_3v3_duel",
+      {
+        p_team_a: equipoA,
+        p_team_b: equipoB
+      }
+    );
 
-  mensaje.textContent = "¡Selección validada correctamente!";
+    if (error) throw error;
+
+    const { data: partidos, error: errorPartidos } =
+      await supabaseClient
+        .from("real_fixtures")
+        .select("*")
+        .eq("duel_id", data.duel_id)
+        .order("match_date");
+
+    if (errorPartidos) throw errorPartidos;
+
+    const idsPartidos = partidos.map(p => p.id);
+
+    const { data: pronosticos, error: errorPronosticos } =
+      await supabaseClient
+        .from("predictions")
+        .select("*")
+        .in("fixture_id", idsPartidos)
+        .in("participant_id", todos);
+
+    if (errorPronosticos) throw errorPronosticos;
+
+    const escapar = texto =>
+      String(texto).replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[c]);
+
+    let html = `
+      <div style="margin-top:25px;padding:18px;background:#101827;border-radius:14px">
+        <h2 style="color:#43e58b;text-align:center">RESULTADO DEL 3 VS 3</h2>
+        <p style="text-align:center">
+          Código: <strong>${escapar(data.duel_code)}</strong>
+        </p>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center">
+          <div>
+            <h3 style="color:#38bdf8">EQUIPO A</h3>
+            ${nombresA.map(n => `<p>${escapar(n)}</p>`).join("")}
+            <h2>${data.points_a} pts</h2>
+          </div>
+          <div>
+            <h3 style="color:#38bdf8">EQUIPO B</h3>
+            ${nombresB.map(n => `<p>${escapar(n)}</p>`).join("")}
+            <h2>${data.points_b} pts</h2>
+          </div>
+        </div>
+
+        <h2 style="text-align:center;color:#43e58b">
+          ${data.winner === "Empate"
+            ? "¡EMPATE!"
+            : "GANADOR: " + escapar(data.winner)}
+        </h2>
+
+        <hr style="border-color:#34445b">
+        <h3>LOS SEIS PARTIDOS</h3>
+    `;
+
+    partidos.forEach((partido, i) => {
+      html += `
+        <div style="background:#1c293b;padding:14px;margin:12px 0;border-radius:10px">
+          <strong>PARTIDO ${i + 1}</strong>
+
+          <p style="text-align:center;font-size:17px">
+            ${escapar(partido.home_team)}
+            <strong>
+              ${partido.actual_home_goals} - ${partido.actual_away_goals}
+            </strong>
+            ${escapar(partido.away_team)}
+          </p>
+      `;
+
+      todos.forEach(id => {
+        const pronostico = pronosticos.find(
+          p => p.fixture_id === partido.id &&
+               p.participant_id === id
+        );
+
+        const participante = participantes3v3.find(p => p.id === id);
+
+        html += `
+          <p>
+            <strong>${escapar(participante.name)}:</strong>
+            ${pronostico
+              ? pronostico.predicted_home_goals + " - " +
+                pronostico.predicted_away_goals +
+                " · " + pronostico.points + " puntos"
+              : "Sin pronóstico"}
+          </p>
+        `;
+      });
+
+      html += `</div>`;
+    });
+
+    html += `
+        <p style="text-align:center;color:#43e58b">
+          ¡ENFRENTAMIENTO GUARDADO CORRECTAMENTE!
+        </p>
+      </div>
+    `;
+
+    resultado.innerHTML = html;
+    mensaje.textContent = "¡Duelo 3 vs 3 generado correctamente!";
+
+  } catch (error) {
+    console.error(error);
+    mensaje.textContent = "Error al crear el duelo: " + error.message;
+  } finally {
+    boton.disabled = false;
+  }
 }
-
 probarConexion();
 
 </script>
