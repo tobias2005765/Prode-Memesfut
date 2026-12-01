@@ -128,7 +128,24 @@
       </article>
     </section>
 
-    <p class="notice">PRODE MEMESFUT · La competencia de los que saben de fútbol.</p>
+    <section id="game1v1" class="game-screen">
+  <h2>⚔️ AMISTOSO 1 VS 1</h2>
+
+  <label for="player1">Participante 1</label>
+  <select id="player1">
+    <option value="">Cargando participantes...</option>
+  </select>
+
+  <label for="player2">Participante 2</label>
+  <select id="player2">
+    <option value="">Cargando participantes...</option>
+  </select>
+
+  <button onclick="crearDuelo()">CREAR ENFRENTAMIENTO</button>
+  <button class="secondary-button" onclick="volverInicio()">VOLVER</button>
+
+  <p id="gameMessage"></p>
+    </section><p class="notice">PRODE MEMESFUT · La competencia de los que saben de fútbol.</p>
   </main>
 
   <script>
