@@ -307,17 +307,8 @@ function cambiarConfiguracionOnline() {
     modalidad === "3v3" ? "block" : "none";
   }
 let lobbyOnlineInterval = null;
-async function cargarLobbyOnline() {function iniciarActualizacionLobbyOnline() {
-  if (lobbyOnlineInterval) {
-    clearInterval(lobbyOnlineInterval);
-  }
 
-  cargarLobbyOnline();
-
-  lobbyOnlineInterval = setInterval(() => {
-    cargarLobbyOnline();
-  }, 3000);
-  }
+async function cargarLobbyOnline() {
   const roomCode = localStorage.getItem("onlineRoomCode");
 
   if (!roomCode) return;
@@ -333,7 +324,6 @@ async function cargarLobbyOnline() {function iniciarActualizacionLobbyOnline() {
   }
 
   const room = data;
-
   const lobby = document.getElementById("onlineLobby");
 
   if (!room || !lobby) return;
@@ -345,12 +335,10 @@ async function cargarLobbyOnline() {function iniciarActualizacionLobbyOnline() {
     <p>Jugadores: ${room.players_count} / ${room.user_limit}</p>
     <h4>Participantes</h4>
     ${room.players.map(player => `
-      <p>
-        ${player.seat_number}. ${player.nickname}
-      </p>
+      <p>${player.seat_number}. ${player.nickname}</p>
     `).join("")}
     <p>Estado: ${room.status}</p>
-    `;
+  `;
 }
 
 function iniciarActualizacionLobbyOnline() {
