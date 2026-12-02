@@ -403,7 +403,7 @@ async function crearSalaOnline() {
     `;
 
     document.getElementById("onlineRoomCode").value = data.room_code;
-await cargarLobbyOnline();
+iniciarActualizacionLobbyOnline();
   } catch (error) {
     console.error("Error al crear sala:", error);
     mensaje.textContent = "Error al crear la sala: " + error.message;
@@ -457,7 +457,7 @@ async function unirseSalaOnline() {
         <p>Esperando que el creador inicie la partida...</p>
       </div>
     `;
-    await cargarLobbyOnline();
+    iniciarActualizacionLobbyOnline();
   } catch (error) {
     console.error("Error al unirse:", error);
     mensaje.textContent = "Error al entrar: " + error.message;
