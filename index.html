@@ -307,7 +307,17 @@ function cambiarConfiguracionOnline() {
     modalidad === "3v3" ? "block" : "none";
   }
 let lobbyOnlineInterval = null;
-async function cargarLobbyOnline() {
+async function cargarLobbyOnline() {function iniciarActualizacionLobbyOnline() {
+  if (lobbyOnlineInterval) {
+    clearInterval(lobbyOnlineInterval);
+  }
+
+  cargarLobbyOnline();
+
+  lobbyOnlineInterval = setInterval(() => {
+    cargarLobbyOnline();
+  }, 3000);
+  }
   const roomCode = localStorage.getItem("onlineRoomCode");
 
   if (!roomCode) return;
