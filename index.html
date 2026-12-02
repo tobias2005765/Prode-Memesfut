@@ -306,7 +306,7 @@ function cambiarConfiguracionOnline() {
   document.getElementById("onlineTeamFormatContainer").style.display =
     modalidad === "3v3" ? "block" : "none";
   }
-
+let lobbyOnlineInterval = null;
 async function cargarLobbyOnline() {
   const roomCode = localStorage.getItem("onlineRoomCode");
 
