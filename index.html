@@ -306,61 +306,8 @@ function cambiarConfiguracionOnline() {
   document.getElementById("onlineTeamFormatContainer").style.display =
     modalidad === "3v3" ? "block" : "none";
   }
-async function crearSalaOnline() 
-async function unirseSalaOnline() {
-  const mensaje = document.getElementById("onlineMessage");
 
-  const nickname = document.getElementById("onlineNickname").value.trim();
-  const roomCode = document.getElementById("onlineRoomCode").value.trim().toUpperCase();
-
-  if (!nickname) {
-    mensaje.textContent = "Escribí tu nombre para entrar.";
-    return;
-  }
-
-  if (!roomCode) {
-    mensaje.textContent = "Ingresá el código de la sala.";
-    return;
-  }
-
-  mensaje.textContent = "Ingresando a la sala...";
-
-  try {
-    const { data, error } = await supabaseClient.rpc(
-      "join_online_room",
-      {
-        p_room_code: roomCode,
-        p_nickname: nickname
-      }
-    );
-
-    if (error) throw error;
-
-    if (!data || !data.player_token) {
-      throw new Error("No se recibieron los datos del jugador.");
-    }
-
-    localStorage.setItem("onlineRoomCode", data.room_code);
-    localStorage.setItem("onlineRoomId", data.room_id);
-    localStorage.setItem("onlinePlayerToken", data.player_token);
-    localStorage.setItem("onlineSeatNumber", data.seat_number);
-    localStorage.removeItem("onlineHostToken");
-
-    mensaje.innerHTML = `
-      <div style="background:#101827;padding:18px;border-radius:12px;margin-top:18px">
-        <h3 style="color:#43e58b">¡TE UNISTE A LA SALA!</h3>
-        <p>Nombre: ${nickname}</p>
-        <p>Código: ${data.room_code}</p>
-        <p>Esperando que el creador inicie la partida...</p>
-      </div>
-    `;
-
-  } catch (error) {
-    console.error("Error al unirse:", error);
-    mensaje.textContent = "Error al entrar: " + error.message;
-  }
-}
- {
+async function crearSalaOnline() {
   const mensaje = document.getElementById("onlineMessage");
 
   const nickname = document.getElementById("onlineNickname").value.trim();
@@ -415,8 +362,62 @@ async function unirseSalaOnline() {
     console.error("Error al crear sala:", error);
     mensaje.textContent = "Error al crear la sala: " + error.message;
   }
+}
+
+async function unirseSalaOnline() {
+  const mensaje = document.getElementById("onlineMessage");
+
+  const nickname = document.getElementById("onlineNickname").value.trim();
+  const roomCode = document.getElementById("onlineRoomCode").value.trim().toUpperCase();
+
+  if (!nickname) {
+    mensaje.textContent = "Escribí tu nombre para entrar.";
+    return;
   }
-  async function probarConexion() {
+
+  if (!roomCode) {
+    mensaje.textContent = "Ingresá el código de la sala.";
+    return;
+  }
+
+  mensaje.textContent = "Ingresando a la sala...";
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "join_online_room",
+      {
+        p_room_code: roomCode,
+        p_nickname: nickname
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data || !data.player_token) {
+      throw new Error("No se recibieron los datos del jugador.");
+    }
+
+    localStorage.setItem("onlineRoomCode", data.room_code);
+    localStorage.setItem("onlineRoomId", data.room_id);
+    localStorage.setItem("onlinePlayerToken", data.player_token);
+    localStorage.setItem("onlineSeatNumber", data.seat_number);
+    localStorage.removeItem("onlineHostToken");
+
+    mensaje.innerHTML = `
+      <div style="background:#101827;padding:18px;border-radius:12px;margin-top:18px">
+        <h3 style="color:#43e58b">¡TE UNISTE A LA SALA!</h3>
+        <p>Nombre: ${nickname}</p>
+        <p>Código: ${data.room_code}</p>
+        <p>Esperando que el creador inicie la partida...</p>
+      </div>
+    `;
+
+  } catch (error) {
+    console.error("Error al unirse:", error);
+    mensaje.textContent = "Error al entrar: " + error.message;
+  }
+}
+async function probarConexion() {
     const { data, error } = await supabaseClient
       .from("participants")
       .select("name, division")
