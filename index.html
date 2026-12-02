@@ -306,7 +306,62 @@ function cambiarConfiguracionOnline() {
   document.getElementById("onlineTeamFormatContainer").style.display =
     modalidad === "3v3" ? "block" : "none";
   }
+async function crearSalaOnline() {
+  const mensaje = document.getElementById("onlineMessage");
 
+  const nickname = document.getElementById("onlineNickname").value.trim();
+  const userLimit = Number(document.getElementById("onlineUserLimit").value);
+  const mode = document.getElementById("onlineMode").value;
+  const teamFormat = mode === "3v3"
+    ? document.getElementById("onlineTeamFormat").value
+    : null;
+
+  if (!nickname) {
+    mensaje.textContent = "Escribí tu nombre para crear la sala.";
+    return;
+  }
+
+  mensaje.textContent = "Creando sala...";
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "create_online_room",
+      {
+        p_user_limit: userLimit,
+        p_mode: mode,
+        p_team_format: teamFormat,
+        p_nickname: nickname
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data || !data.room_code || !data.player_token) {
+      throw new Error("Supabase no devolvió los datos esperados.");
+    }
+
+    localStorage.setItem("onlineRoomCode", data.room_code);
+    localStorage.setItem("onlineRoomId", data.room_id);
+    localStorage.setItem("onlinePlayerToken", data.player_token);
+    localStorage.setItem("onlineHostToken", data.host_token);
+    localStorage.setItem("onlineSeatNumber", data.seat_number);
+
+    mensaje.innerHTML = `
+      <div style="background:#101827;padding:18px;border-radius:12px;margin-top:18px">
+        <h3 style="color:#43e58b">¡SALA CREADA!</h3>
+        <p>Compartí este código con tus amigos:</p>
+        <h2 style="letter-spacing:4px">${data.room_code}</h2>
+        <p>Esperando jugadores...</p>
+      </div>
+    `;
+
+    document.getElementById("onlineRoomCode").value = data.room_code;
+
+  } catch (error) {
+    console.error("Error al crear sala:", error);
+    mensaje.textContent = "Error al crear la sala: " + error.message;
+  }
+  }
   async function probarConexion() {
     const { data, error } = await supabaseClient
       .from("participants")
