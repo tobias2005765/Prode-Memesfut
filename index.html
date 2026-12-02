@@ -479,7 +479,120 @@ async function mostrarSeleccionOnline() {
     contenedor.textContent = "Error al cargar la selección: " + error.message;
   }
 }
+async function mostrarResultadosOnline() {
+  const roomCode = localStorage.getItem("onlineRoomCode");
+  const contenedor = document.getElementById("onlineLobby");
 
+  contenedor.innerHTML = "<p>⚽ Cargando resultados...</p>";
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "get_online_results",
+      { p_room_code: roomCode }
+    );
+
+    if (error) throw error;
+
+    const resultado = Array.isArray(data) ? data[0] : data;
+
+    if (!resultado || !resultado.fixtures || !resultado.players) {
+      throw new Error("No se recibieron los resultados esperados.");
+    }
+
+    const escapar = texto =>
+      String(texto ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[c]);
+
+    const jugadores = [...resultado.players].sort(
+      (a, b) => Number(b.total_points) - Number(a.total_points)
+    );
+
+    let html = `
+      <div style="background:#101827;padding:18px;border-radius:12px;margin-top:18px">
+        <h2 style="color:#43e58b;text-align:center">🏆 RESULTADOS ONLINE</h2>
+        <h3 style="text-align:center">Sala ${escapar(resultado.room_code)}</h3>
+
+        <h3 style="color:#43e58b">TABLA DE POSICIONES</h3>
+    `;
+
+    jugadores.forEach((jugador, i) => {
+      html += `
+        <div style="background:#1c293b;padding:12px;margin:8px 0;border-radius:9px">
+          <strong>${i + 1}. ${escapar(jugador.nickname)}</strong>
+          <strong style="float:right;color:#43e58b">
+            ${Number(jugador.total_points) || 0} pts
+          </strong>
+        </div>
+      `;
+    });
+
+    if (resultado.players.some(p => p.team_side === "A" || p.team_side === "B")) {
+      const puntosA = resultado.players
+        .filter(p => p.team_side === "A")
+        .reduce((s, p) => s + (Number(p.total_points) || 0), 0);
+
+      const puntosB = resultado.players
+        .filter(p => p.team_side === "B")
+        .reduce((s, p) => s + (Number(p.total_points) || 0), 0);
+
+      html += `
+        <h3 style="color:#38bdf8">RESULTADO POR EQUIPOS</h3>
+        <p>Equipo A: <strong>${puntosA} pts</strong></p>
+        <p>Equipo B: <strong>${puntosB} pts</strong></p>
+      `;
+    }
+
+    html += `<h3 style="color:#43e58b">LOS SEIS PARTIDOS</h3>`;
+
+    resultado.fixtures.forEach(partido => {
+      html += `
+        <div style="background:#1c293b;padding:14px;margin:12px 0;border-radius:10px">
+          <strong>PARTIDO ${partido.match_number}</strong>
+          <p style="text-align:center;font-size:18px">
+            ${escapar(partido.home_team)}
+            <strong>${partido.actual_home_goals} - ${partido.actual_away_goals}</strong>
+            ${escapar(partido.away_team)}
+          </p>
+      `;
+
+      jugadores.forEach(jugador => {
+        const pronostico = (jugador.predictions || []).find(
+          p => Number(p.match_number) === Number(partido.match_number)
+        );
+
+        html += `
+          <p>
+            <strong>${escapar(jugador.nickname)}:</strong>
+            ${pronostico
+              ? `${pronostico.predicted_home_goals} - ${pronostico.predicted_away_goals} · ${pronostico.points} pts`
+              : "Sin pronóstico"}
+          </p>
+        `;
+      });
+
+      html += `</div>`;
+    });
+
+    html += `
+        <p style="text-align:center;color:#43e58b">
+          ¡PARTIDA FINALIZADA!
+        </p>
+      </div>
+    `;
+
+    contenedor.innerHTML = html;
+
+  } catch (error) {
+    console.error("Error mostrando resultados:", error);
+    contenedor.innerHTML =
+      "<p>Error al cargar los resultados: " + escapar(error.message) + "</p>";
+  }
+  }
 async function cargarLobbyOnline() {
   const roomCode = localStorage.getItem("onlineRoomCode");
 
