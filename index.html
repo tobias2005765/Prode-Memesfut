@@ -297,7 +297,10 @@
   document.querySelector(".modes").style.display = "none";
   document.getElementById("game1v1").style.display = "none";
   document.getElementById("game3v3").style.display = "none";
-  document.getElementById("gameOnline").style.display = "block";
+  document.getElementById("gameOnline").style.display = "block";if (localStorage.getItem("onlineRoomCode")) {
+    iniciarActualizacionLobbyOnline();
+  }
+  }
 }
 
 function cambiarConfiguracionOnline() {
