@@ -611,10 +611,15 @@ async function cargarLobbyOnline() {
   const lobby = document.getElementById("onlineLobby");
 
   if (!room || !lobby) return;
-  if (room.status === "playing" || room.status === "finished") {
-  await mostrarResultadosOnline();
-  return;
-  }
+    if (room.status === "playing" || room.status === "finished") {
+    if (lobbyOnlineInterval) {
+      clearInterval(lobbyOnlineInterval);
+      lobbyOnlineInterval = null;
+    }
+
+    await mostrarResultadosOnline();
+    return;
+    }
 
   lobby.style.display = "block";
 
