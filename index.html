@@ -310,6 +310,23 @@ function cambiarConfiguracionOnline() {
     modalidad === "3v3" ? "block" : "none";
   }
 let lobbyOnlineInterval = null;
+  let participantesOnline = [];
+
+async function cargarParticipantesOnline() {
+  const { data, error } = await supabaseClient
+    .from("participants")
+    .select("id, name, division")
+    .eq("is_active", true)
+    .order("division")
+    .order("name");
+
+  if (error) {
+    console.error("Error cargando participantes ONLINE:", error);
+    return;
+  }
+
+  participantesOnline = data || [];
+  }
 
 async function cargarLobbyOnline() {
   const roomCode = localStorage.getItem("onlineRoomCode");
