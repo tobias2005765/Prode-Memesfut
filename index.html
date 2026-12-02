@@ -445,7 +445,7 @@ async function unirseSalaOnline() {
         <p>Esperando que el creador inicie la partida...</p>
       </div>
     `;
-
+    await cargarLobbyOnline();
   } catch (error) {
     console.error("Error al unirse:", error);
     mensaje.textContent = "Error al entrar: " + error.message;
