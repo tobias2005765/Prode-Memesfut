@@ -538,8 +538,15 @@ async function abrir1vs1() {
 function volverInicio() {
   document.getElementById("game1v1").style.display = "none";
   document.getElementById("game3v3").style.display = "none";
-  document.querySelector(".modes").style.display = "grid";
+  document.getElementById("gameOnline").style.display = "none";
+
+  if (lobbyOnlineInterval) {
+    clearInterval(lobbyOnlineInterval);
+    lobbyOnlineInterval = null;
   }
+
+  document.querySelector(".modes").style.display = "grid";
+           }
 
 
  
