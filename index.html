@@ -329,6 +329,155 @@ async function cargarParticipantesOnline() {
   participantesOnline = data || [];
   }
 
+async function mostrarSeleccionOnline() {
+  const contenedor = document.getElementById("onlineSelection");
+  const roomCode = localStorage.getItem("onlineRoomCode");
+  const playerToken = localStorage.getItem("onlinePlayerToken");
+  const seatNumber = Number(localStorage.getItem("onlineSeatNumber"));
+
+  if (!contenedor || !roomCode || !playerToken) return;
+
+  contenedor.innerHTML = "<p>Cargando participantes...</p>";
+
+  try {
+    await cargarParticipantesOnline();
+
+    const { data: room, error } = await supabaseClient.rpc(
+      "get_online_room",
+      { p_room_code: roomCode }
+    );
+
+    if (error) throw error;
+    if (!room) throw new Error("No se encontró la sala.");
+
+    if (room.status !== "waiting") {
+      contenedor.textContent = "La partida ya comenzó. No se puede modificar la selección.";
+      return;
+    }
+
+    const jugador = room.players.find(
+      p => Number(p.seat_number) === seatNumber
+    );
+
+    if (!jugador) throw new Error("No se encontró tu jugador en la sala.");
+
+    const cantidad = room.mode === "individual" ? 1 : 3;
+    const seleccionadosPropios = jugador.selected_participant_ids || [];
+
+    const ocupadosPorOtros = room.players
+      .filter(p => Number(p.seat_number) !== seatNumber)
+      .flatMap(p => p.selected_participant_ids || []);
+
+    contenedor.innerHTML = "";
+
+    const titulo = document.createElement("h3");
+    titulo.textContent = room.mode === "individual"
+      ? "ELEGÍ TU PARTICIPANTE"
+      : "ELEGÍ TUS 3 PARTICIPANTES";
+    contenedor.appendChild(titulo);
+
+    const selectores = [];
+
+    for (let i = 0; i < cantidad; i++) {
+      const etiqueta = document.createElement("p");
+      etiqueta.textContent = cantidad === 1
+        ? "Tu participante:"
+        : "Participante " + (i + 1);
+      contenedor.appendChild(etiqueta);
+
+      const select = document.createElement("select");
+      select.style.cssText =
+        "width:100%;padding:12px;margin-bottom:12px;border-radius:8px;";
+
+      const vacio = document.createElement("option");
+      vacio.value = "";
+      vacio.textContent = "Seleccionar participante...";
+      select.appendChild(vacio);
+
+      ["A", "B", "C"].forEach(division => {
+        const grupo = document.createElement("optgroup");
+        grupo.label = "División " + division;
+
+        participantesOnline
+          .filter(p => p.division === division)
+          .forEach(p => {
+            const opcion = document.createElement("option");
+            opcion.value = p.id;
+            opcion.textContent = p.name;
+
+            if (
+              ocupadosPorOtros.includes(p.id) ||
+              (seleccionadosPropios.includes(p.id) &&
+               !seleccionadosPropios.includes(select.value))
+            ) {
+              opcion.disabled = ocupadosPorOtros.includes(p.id);
+            }
+
+            grupo.appendChild(opcion);
+          });
+
+        select.appendChild(grupo);
+      });
+
+      if (seleccionadosPropios[i]) {
+        select.value = seleccionadosPropios[i];
+      }
+
+      contenedor.appendChild(select);
+      selectores.push(select);
+    }
+
+    const mensaje = document.createElement("p");
+    contenedor.appendChild(mensaje);
+
+    const boton = document.createElement("button");
+    boton.textContent = "GUARDAR SELECCIÓN";
+    boton.style.cssText =
+      "padding:14px;width:100%;margin-top:10px;border:0;border-radius:8px;cursor:pointer;";
+    contenedor.appendChild(boton);
+
+    boton.onclick = async () => {
+      const ids = selectores.map(s => s.value);
+
+      if (ids.some(id => !id) || new Set(ids).size !== cantidad) {
+        mensaje.textContent =
+          "Elegí " + cantidad + " participante(s) diferentes.";
+        return;
+      }
+
+      boton.disabled = true;
+      mensaje.textContent = "Guardando selección...";
+
+      try {
+        const { data, error } = await supabaseClient.rpc(
+          "select_online_participants",
+          {
+            p_room_code: roomCode,
+            p_player_token: playerToken,
+            p_participant_ids: ids
+          }
+        );
+
+        if (error) throw error;
+        if (data && data.success === false) {
+          throw new Error(data.message || "No se pudo guardar.");
+        }
+
+        mensaje.textContent = "¡Selección guardada correctamente!";
+        await mostrarSeleccionOnline();
+        await cargarLobbyOnline();
+      } catch (error) {
+        mensaje.textContent = "Error: " + error.message;
+        boton.disabled = false;
+      }
+    };
+
+  } catch (error) {
+    console.error("Error en selección ONLINE:", error);
+    contenedor.textContent = "Error al cargar la selección: " + error.message;
+  }
+}
+
 async function cargarLobbyOnline() {
   const roomCode = localStorage.getItem("onlineRoomCode");
 
