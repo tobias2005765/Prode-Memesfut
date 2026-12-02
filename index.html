@@ -391,7 +391,7 @@ async function cargarLobbyOnline() {
     `;
 
     document.getElementById("onlineRoomCode").value = data.room_code;
-
+await cargarLobbyOnline();
   } catch (error) {
     console.error("Error al crear sala:", error);
     mensaje.textContent = "Error al crear la sala: " + error.message;
