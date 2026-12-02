@@ -611,6 +611,10 @@ async function cargarLobbyOnline() {
   const lobby = document.getElementById("onlineLobby");
 
   if (!room || !lobby) return;
+  if (room.status === "playing" || room.status === "finished") {
+  await mostrarResultadosOnline();
+  return;
+  }
 
   lobby.style.display = "block";
 
