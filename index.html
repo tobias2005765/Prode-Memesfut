@@ -553,7 +553,48 @@ async function cargarLobbyOnline() {
     </div>
   `;
   }
+async function iniciarPartidaOnline() {
+  const roomCode = localStorage.getItem("onlineRoomCode");
+  const hostToken = localStorage.getItem("onlineHostToken");
+  const lobby = document.getElementById("onlineLobby");
 
+  if (!roomCode || !hostToken) {
+    alert("No se encontraron los datos del anfitrión.");
+    return;
+  }
+
+  if (!confirm("¿Querés iniciar la partida? Se generarán los seis partidos.")) {
+    return;
+  }
+
+  lobby.innerHTML += "<p>⚽ Iniciando partida...</p>";
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "start_online_match",
+      {
+        p_room_code: roomCode,
+        p_host_token: hostToken
+      }
+    );
+
+    if (error) throw error;
+
+    if (data && data.success === false) {
+      throw new Error(data.message || "No se pudo iniciar la partida.");
+    }
+
+    await cargarLobbyOnline();
+
+    document.getElementById("onlineMessage").textContent =
+      "¡Partida iniciada correctamente!";
+
+  } catch (error) {
+    console.error("Error al iniciar partida:", error);
+    alert("Error al iniciar la partida: " + error.message);
+    await cargarLobbyOnline();
+  }
+  }
 function iniciarActualizacionLobbyOnline() {
   if (lobbyOnlineInterval) {
     clearInterval(lobbyOnlineInterval);
