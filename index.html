@@ -350,8 +350,22 @@ async function cargarLobbyOnline() {function iniciarActualizacionLobbyOnline() {
       </p>
     `).join("")}
     <p>Estado: ${room.status}</p>
-  `;
-  }async function crearSalaOnline() {
+    `;
+}
+
+function iniciarActualizacionLobbyOnline() {
+  if (lobbyOnlineInterval) {
+    clearInterval(lobbyOnlineInterval);
+  }
+
+  cargarLobbyOnline();
+
+  lobbyOnlineInterval = setInterval(() => {
+    cargarLobbyOnline();
+  }, 3000);
+}
+
+async function crearSalaOnline() {
   const mensaje = document.getElementById("onlineMessage");
 
   const nickname = document.getElementById("onlineNickname").value.trim();
