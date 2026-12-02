@@ -212,6 +212,67 @@
 
   <div id="game3v3Message"></div>
   <div id="duel3v3Result"></div>
+<section id="gameOnline" class="game-screen">
+  <h2>🌐 PRODE MEMESFUT ONLINE</h2>
+
+  <label>Tu nombre</label>
+  <input
+    id="onlineNickname"
+    type="text"
+    maxlength="24"
+    placeholder="Escribí tu nombre"
+    style="width:100%;padding:13px;border-radius:9px;margin:8px 0 18px;background:#101827;color:white;border:1px solid #34445b"
+  >
+
+  <h3>Crear una sala</h3>
+
+  <label>Cantidad de usuarios</label>
+  <select id="onlineUserLimit">
+    <option value="2">2 usuarios</option>
+    <option value="4">4 usuarios</option>
+    <option value="6">6 usuarios</option>
+    <option value="8">8 usuarios</option>
+  </select>
+
+  <label>Modalidad</label>
+  <select id="onlineMode" onchange="cambiarConfiguracionOnline()">
+    <option value="individual">Individual</option>
+    <option value="3v3">3 vs 3</option>
+  </select>
+
+  <div id="onlineTeamFormatContainer" style="display:none">
+    <label>Tipo de competencia</label>
+    <select id="onlineTeamFormat">
+      <option value="everyone">Todos contra todos</option>
+      <option value="two_teams">Dos equipos</option>
+    </select>
+  </div>
+
+  <button onclick="crearSalaOnline()">CREAR SALA</button>
+
+  <hr style="border-color:#34445b;margin:25px 0">
+
+  <h3>Unirse a una sala</h3>
+
+  <label>Código de sala</label>
+  <input
+    id="onlineRoomCode"
+    type="text"
+    maxlength="6"
+    placeholder="Ejemplo: A8K2P9"
+    style="width:100%;padding:13px;border-radius:9px;margin:8px 0 18px;background:#101827;color:white;border:1px solid #34445b;text-transform:uppercase"
+  >
+
+  <button onclick="unirseSalaOnline()">UNIRME A UNA SALA</button>
+
+  <div id="onlineMessage"></div>
+  <div id="onlineLobby"></div>
+
+  <button class="secondary-button" onclick="volverInicio()">
+    VOLVER
+  </button>
+</section>
+
   </section><p class="notice">PRODE MEMESFUT · La competencia de los que saben de fútbol.</p>
   </main>
 
