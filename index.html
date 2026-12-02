@@ -293,6 +293,19 @@
     SUPABASE_URL,
     SUPABASE_KEY
   );
+  function abrirOnline() {
+  document.querySelector(".modes").style.display = "none";
+  document.getElementById("game1v1").style.display = "none";
+  document.getElementById("game3v3").style.display = "none";
+  document.getElementById("gameOnline").style.display = "block";
+}
+
+function cambiarConfiguracionOnline() {
+  const modalidad = document.getElementById("onlineMode").value;
+
+  document.getElementById("onlineTeamFormatContainer").style.display =
+    modalidad === "3v3" ? "block" : "none";
+  }
 
   async function probarConexion() {
     const { data, error } = await supabaseClient
