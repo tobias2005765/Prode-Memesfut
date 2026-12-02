@@ -300,6 +300,7 @@
   document.getElementById("game3v3").style.display = "none";
   document.getElementById("gameOnline").style.display = "block";if (localStorage.getItem("onlineRoomCode")) {
     iniciarActualizacionLobbyOnline();
+    await mostrarSeleccionOnline();
   }
   }
 
@@ -511,7 +512,8 @@ async function cargarLobbyOnline() {
   `;
 }
 
-function iniciarActualizacionLobbyOnline() {
+function iniciarActualizacionLobbyOnline() 
+await mostrarSeleccionOnline();{
   if (lobbyOnlineInterval) {
     clearInterval(lobbyOnlineInterval);
   }
@@ -574,6 +576,7 @@ async function crearSalaOnline() {
 
     document.getElementById("onlineRoomCode").value = data.room_code;
 iniciarActualizacionLobbyOnline();
+    await mostrarSeleccionOnline();
   } catch (error) {
     console.error("Error al crear sala:", error);
     mensaje.textContent = "Error al crear la sala: " + error.message;
@@ -628,6 +631,7 @@ async function unirseSalaOnline() {
       </div>
     `;
     iniciarActualizacionLobbyOnline();
+    await mostrarSeleccionOnline();
   } catch (error) {
     console.error("Error al unirse:", error);
     mensaje.textContent = "Error al entrar: " + error.message;
